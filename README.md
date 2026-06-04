@@ -1,0 +1,1 @@
+# vijay-mcp-event-talks-app
