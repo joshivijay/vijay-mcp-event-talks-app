@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technical Talks Event Schedule</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        h1, h2 {
+            color: #0056b3;
+            text-align: center;
+        }
+        .search-container {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .search-container input {
+            padding: 10px;
+            width: 70%;
+            max-width: 400px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .schedule-item {
+            background-color: #f9f9f9;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            padding: 15px;
+            display: flex;
+            align-items: flex-start;
+        }
+        .schedule-item.talk {
+            border-left: 5px solid #007bff;
+        }
+        .schedule-item.break {
+            background-color: #fff3cd;
+            border-color: #ffeeba;
+            border-left: 5px solid #ffc107;
+        }
+        .schedule-item.transition {
+            background-color: #e2e3e5;
+            border-color: #d6d8db;
+            border-left: 5px solid #6c757d;
+            font-style: italic;
+            color: #555;
+            text-align: center;
+            justify-content: center;
+        }
+        .time {
+            font-weight: bold;
+            color: #0056b3;
+            width: 120px;
+            flex-shrink: 0;
+            margin-right: 15px;
+        }
+        .details {
+            flex-grow: 1;
+        }
+        .talk-title {
+            font-size: 1.2em;
+            margin-top: 0;
+            margin-bottom: 5px;
+            color: #0056b3;
+        }
+        .speakers {
+            font-style: italic;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        .category {
+            font-size: 0.9em;
+            background-color: #e0f7fa;
+            color: #00796b;
+            padding: 3px 8px;
+            border-radius: 3px;
+            margin-right: 5px;
+            display: inline-block;
+            margin-bottom: 5px;
+        }
+        .description {
+            font-size: 0.95em;
+            line-height: 1.5;
+            color: #444;
+        }
+        .no-results {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Technical Talks Event Schedule</h1>
+
+        <div class="search-container">
+            <input type="text" id="categorySearch" placeholder="Search by category (e.g., AI, Frontend)">
+        </div>
+
+        <div id="scheduleContainer">
+            <!-- Schedule items will be rendered here by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        const talksData = [
+    {
+        title: "Introduction to Generative AI",
+        speakers: ["Dr. Alex W. Smith"],
+        category: ["AI", "Machine Learning"],
+        duration: 60, // minutes
+        description: "An overview of the rapidly evolving field of Generative AI, covering foundational models, applications, and ethical considerations."
+    },
+    {
+        title: "Microservices Architecture with Node.js",
+        speakers: ["Maria Lopez"],
+        category: ["Backend", "Node.js", "Architecture"],
+        duration: 60,
+        description: "Explore best practices for building scalable and resilient microservices using Node.js, including common patterns and deployment strategies."
+    },
+    {
+        title: "Frontend Frameworks: React vs. Vue",
+        speakers: ["John Doe", "Jane S. Kim"],
+        category: ["Frontend", "JavaScript"],
+        duration: 60,
+        description: "A deep dive into the two most popular frontend JavaScript frameworks, comparing their features, performance, and use cases."
+    },
+    {
+        title: "Cloud Native Development on Google Cloud",
+        speakers: ["Michael Brown"],
+        category: ["Cloud", "DevOps"],
+        duration: 60,
+        description: "Learn how to leverage Google Cloud services for building, deploying, and managing cloud-native applications efficiently."
+    },
+    {
+        title: "Data Visualization with D3.js",
+        speakers: ["Emily Chen", "David L. White"],
+        category: ["Frontend", "Data Science", "JavaScript"],
+        duration: 60,
+        description: "Master the art of creating interactive and compelling data visualizations using the powerful D3.js library."
+    },
+    {
+        title: "Securing Your Web Applications",
+        speakers: ["Sophia R. Garcia"],
+        category: ["Security", "Web Development"],
+        duration: 60,
+        description: "Understand common web vulnerabilities and implement robust security measures to protect your applications and user data."
+    }
+];
+
+// Schedule generation logic
+const schedule = [];
+let currentTime = new Date();
+currentTime.setHours(10, 0, 0, 0); // Event starts at 10:00 AM
+
+const addMinutes = (date, minutes) => new Date(date.getTime() + minutes * 60000);
+
+talksData.forEach((talk, index) => {
+    const startTime = new Date(currentTime);
+    const endTime = addMinutes(startTime, talk.duration);
+
+    schedule.push({
+        type: 'talk',
+        ...talk,
+        startTime: startTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }),
+        endTime: endTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
+    });
+    currentTime = endTime;
+
+    // Add 10-minute transition after each talk, except the last one
+    if (index < talksData.length - 1) {
+        if (index === 2) { // Lunch break after the 3rd talk (index 2)
+            schedule.push({
+                type: 'break',
+                title: 'Lunch Break',
+                startTime: currentTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }),
+                endTime: addMinutes(currentTime, 60).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }),
+                duration: 60
+            });
+            currentTime = addMinutes(currentTime, 60); // Add 1 hour for lunch
+        }
+        schedule.push({
+            type: 'transition',
+            title: 'Transition',
+            startTime: currentTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }),
+            endTime: addMinutes(currentTime, 10).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }),
+            duration: 10
+        });
+        currentTime = addMinutes(currentTime, 10); // Add 10 minutes for transition
+    }
+});
+
+const fullSchedule = schedule;
+
+
+        function renderSchedule(scheduleToRender) {
+            const container = document.getElementById('scheduleContainer');
+            container.innerHTML = ''; // Clear previous schedule
+
+            if (scheduleToRender.length === 0) {
+                container.innerHTML = '<p class="no-results">No talks found for this category.</p>';
+                return;
+            }
+
+            scheduleToRender.forEach(item => {
+                let html = `<div class="schedule-item ${item.type}">`;
+                html += `<div class="time">${item.startTime} - ${item.endTime}</div>`;
+
+                if (item.type === 'talk') {
+                    html += `<div class="details">`;
+                    html += `<h3 class="talk-title">${item.title}</h3>`;
+                    html += `<p class="speakers">${item.speakers.join(' and ')}</p>`;
+                    html += `<div>${item.category.map(cat => `<span class="category">${cat}</span>`).join('')}</div>`;
+                    html += `<p class="description">${item.description}</p>`;
+                    html += `</div>`;
+                } else if (item.type === 'break') {
+                    html += `<div class="details"><h2>${item.title}</h2></div>`;
+                } else if (item.type === 'transition') {
+                    html += `<div class="details"><p>${item.title} (${item.duration} min)</p></div>`;
+                }
+                html += `</div>`;
+                container.innerHTML += html;
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSchedule(fullSchedule); // Render initial full schedule
+
+            const categorySearchInput = document.getElementById('categorySearch');
+            categorySearchInput.addEventListener('keyup', (event) => {
+                const searchTerm = event.target.value.toLowerCase();
+                if (searchTerm === '') {
+                    renderSchedule(fullSchedule); // Show full schedule if search is empty
+                    return;
+                }
+
+                const filteredSchedule = fullSchedule.filter(item => {
+                    if (item.type === 'talk') {
+                        return item.category.some(cat => cat.toLowerCase().includes(searchTerm));
+                    }
+                    return false; // Don't filter breaks or transitions by category
+                });
+
+                renderSchedule(filteredSchedule);
+            });
+        });
+    </script>
+</body>
+</html>
